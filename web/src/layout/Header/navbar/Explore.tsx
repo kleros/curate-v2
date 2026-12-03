@@ -3,8 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { useOpenContext } from "../MobileHeader";
 import { MAIN_CURATE_ADDRESS } from "consts/index";
 import { useRegistryDetailsQuery } from "queries/useRegistryDetailsQuery";
-import { cn, isUndefined } from "utils/index";
-import { getIpfsUrl } from "utils/getIpfsUrl";
+import { cn } from "utils/index";
+import { getAttachmentPath } from "utils/getIpfsUrl";
 
 interface IExplore {
   isMobileNavbar?: boolean;
@@ -22,7 +22,7 @@ const Explore: React.FC<IExplore> = ({ isMobileNavbar }) => {
       { identifier: "/", to: "/", text: "Home" },
       {
         identifier: "/attachment/",
-        to: isUndefined(mainCurate) ? "/" : `/attachment/?url=${getIpfsUrl(mainCurate.registry.policyURI ?? "")}`,
+        to: getAttachmentPath(mainCurate?.registry.policyURI) ?? "/",
         text: "Curation Policy",
       },
     ],

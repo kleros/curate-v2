@@ -1,15 +1,9 @@
-import { IPFS_GATEWAY } from "consts/index";
-import { isUndefined } from ".";
+import { toGatewayUrl } from "./imageGuard";
 
-export const getIpfsUrl = (url: string) => {
-  if (isUndefined(url)) return "";
-  const formatedIPFSPath = getFormattedPath(url);
-  return `${IPFS_GATEWAY}${formatedIPFSPath}`;
-};
+export const getIpfsUrl = (url?: string | null): string | null => toGatewayUrl(url);
 
-export const getFormattedPath = (url: string) => {
-  if (url.startsWith("/ipfs/")) return url;
-  else if (url.startsWith("ipfs/")) return "/" + url;
-  else if (url.startsWith("ipfs://")) return url.replace("ipfs://", "/ipfs/");
-  return url;
+// Null for anything that is not a valid CID on the gateway, so callers render no link.
+export const getAttachmentPath = (url?: string | null): string | null => {
+  const gatewayUrl = getIpfsUrl(url);
+  return gatewayUrl ? `/attachment/?url=${encodeURIComponent(gatewayUrl)}` : null;
 };

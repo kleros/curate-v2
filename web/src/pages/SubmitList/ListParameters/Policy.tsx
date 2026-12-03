@@ -3,7 +3,7 @@ import NavigationButtons from "../NavigationButtons";
 import { FileUploader } from "@kleros/ui-components-library";
 import Header from "../Header";
 import { useSubmitListContext } from "context/SubmitListContext";
-import { getIpfsUrl } from "utils/getIpfsUrl";
+import { getAttachmentPath } from "utils/getIpfsUrl";
 import { Link } from "react-router-dom";
 import { Roles, useAtlasProvider } from "@kleros/kleros-app";
 import { errorToast, infoToast, successToast } from "utils/wrapWithToast";
@@ -41,9 +41,11 @@ const Policy: React.FC = () => {
         what isn’t allowed to be included in the list. Make sure to write it clearly, avoiding double interpretations.
         <br />
         <Link
-          to={`/attachment/?url=${getIpfsUrl(
-            "/ipfs/QmVcsLZYoXhzeM7S828aMK8Wh3VyUiSaKUG4YFYR2KjLyD/auditors-acceptance-policy-v1.pdf"
-          )}`}
+          to={
+            getAttachmentPath(
+              "/ipfs/QmVcsLZYoXhzeM7S828aMK8Wh3VyUiSaKUG4YFYR2KjLyD/auditors-acceptance-policy-v1.pdf"
+            ) ?? "/"
+          }
         >
           Check a Policy example
         </Link>{" "}

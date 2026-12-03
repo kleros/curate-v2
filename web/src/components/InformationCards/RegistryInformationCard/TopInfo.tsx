@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Copiable } from "@kleros/ui-components-library";
 import Skeleton from "react-loading-skeleton";
 import { RegistryDetails } from "context/RegistryDetailsContext";
@@ -6,7 +6,9 @@ import StatusDisplay from "../StatusDisplay";
 import { DEFAULT_CHAIN, SUPPORTED_CHAINS } from "src/consts/chains";
 import { isUndefined } from "src/utils";
 import { DEFAULT_LIST_LOGO } from "src/consts";
-import { getIpfsUrl } from "utils/getIpfsUrl";
+import { getAttachmentPath, getIpfsUrl } from "utils/getIpfsUrl";
+import { toImageUrl } from "utils/imageGuard";
+import { useCheckedImage } from "hooks/useCheckedImage";
 import { shortenAddress } from "utils/shortenAddress";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
@@ -29,24 +31,33 @@ const TopInfo: React.FC<ITopInfo> = ({
   latestRequestSubmissionTime,
   registryAddress,
 }) => {
-  const [imageSrc, setImageSrc] = useState(getIpfsUrl(logoURI ?? ""));
-  useEffect(() => setImageSrc(getIpfsUrl(logoURI ?? "")), [logoURI]);
+  const defaultLogo = getIpfsUrl(DEFAULT_LIST_LOGO) ?? undefined;
+  const { ref, status: logoStatus, src: logoSrc } = useCheckedImage(toImageUrl(logoURI));
+  const [brokenSrc, setBrokenSrc] = useState<string>();
+  const showDefault = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc);
+  const imageSrc = showDefault ? defaultLogo : logoSrc;
+  const logoPath = getAttachmentPath(showDefault ? defaultLogo : logoURI);
+  const logo = (
+    <img
+      className="object-contain mb-2 w-[125px] h-[125px]"
+      src={imageSrc}
+      onError={() => setBrokenSrc(imageSrc)}
+      alt="List Img"
+    />
+  );
   return (
     <div className="flex flex-wrap justify-between gap-3 lg:flex-nowrap pb-3 pt-fluid-20-24 px-fluid-24-32">
       <div className="flex flex-col gap-y-fluid-8-16">
         <div className="flex flex-wrap items-center gap-4">
-          {isUndefined(logoURI) ? (
-            <Skeleton width={125} height={125} borderRadius="62.5px" className="mb-2" />
-          ) : (
-            <Link to={`/attachment/?url=${imageSrc}`}>
-              <img
-                className="object-contain mb-2 w-[125px] h-[125px]"
-                src={imageSrc}
-                onError={() => setImageSrc(getIpfsUrl(DEFAULT_LIST_LOGO))}
-                alt="List Img"
-              />
-            </Link>
-          )}
+          <div ref={ref}>
+            {isUndefined(logoURI) || logoStatus === "loading" ? (
+              <Skeleton width={125} height={125} borderRadius="62.5px" className="mb-2" />
+            ) : logoPath ? (
+              <Link to={logoPath}>{logo}</Link>
+            ) : (
+              logo
+            )}
+          </div>
           {isUndefined(title) ? <Skeleton width={180} height={30} /> : <h1>{title}</h1>}
         </div>
         {isUndefined(description) ? (

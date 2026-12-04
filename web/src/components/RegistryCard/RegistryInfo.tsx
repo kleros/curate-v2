@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { Button } from "@kleros/ui-components-library";
 import ArrowIcon from "svgs/icons/arrow.svg";
 import { Status } from "consts/status";
 import { getIpfsUrl } from "utils/getIpfsUrl";
+import { toImageUrl } from "utils/imageGuard";
+import { useCheckedImage } from "hooks/useCheckedImage";
 import StatusBanner from "./StatusBanner";
 import { DEFAULT_LIST_LOGO } from "consts/index";
 import TruncatedText from "../TruncatedText";
@@ -22,15 +24,14 @@ const landscapeGridColsCalc =
 
 const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isListView = false }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageSrc, setImageSrc] = useState(getIpfsUrl(logoURI ?? DEFAULT_LIST_LOGO));
-
-  useEffect(() => {
-    if (!logoURI) return;
-    setImageSrc(getIpfsUrl(logoURI));
-  }, [logoURI]);
+  const defaultLogo = getIpfsUrl(DEFAULT_LIST_LOGO) ?? undefined;
+  const { ref, status: logoStatus, src: logoSrc } = useCheckedImage(toImageUrl(logoURI));
+  const [brokenSrc, setBrokenSrc] = useState<string>();
+  const imageSrc = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc) ? defaultLogo : logoSrc;
 
   return (
     <div
+      ref={ref}
       className={cn(
         "flex flex-col justify-center items-center gap-2 h-[calc(100%-45px)]",
         isListView && [
@@ -56,7 +57,7 @@ const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isL
         src={imageSrc}
         alt="List Img"
         onLoad={() => setImageLoaded(true)}
-        onError={() => setImageSrc(getIpfsUrl(DEFAULT_LIST_LOGO))}
+        onError={() => (imageSrc === defaultLogo ? setImageLoaded(true) : setBrokenSrc(imageSrc))}
         style={{ display: imageLoaded ? "block" : "none" }}
       />
       <TruncatedText text={title ?? ""} maxLength={100} />

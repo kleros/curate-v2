@@ -1,13 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 
 import Identicon from "react-identicons";
 import { isAddress } from "viem";
-import { normalize } from "viem/ens";
-import { useAccount, useChainId, useEnsAvatar, useEnsName } from "wagmi";
+import { useAccount, useChainId, useEnsName } from "wagmi";
 
 import { getChain } from "consts/chains";
 import { shortenAddress } from "utils/shortenAddress";
 import clsx from "clsx";
+import { useCheckedImage } from "hooks/useCheckedImage";
 
 interface IIdenticonOrAvatar {
   size?: `${number}`;
@@ -22,15 +22,28 @@ export const IdenticonOrAvatar: React.FC<IIdenticonOrAvatar> = ({ size = "16", a
     address,
     chainId: 1,
   });
-  const { data: avatar } = useEnsAvatar({
-    name: normalize(name ?? ""),
-    chainId: 1,
-  });
+  const [brokenSrc, setBrokenSrc] = useState<string>();
+  const { ref, src: checkedAvatar } = useCheckedImage(
+    name ? `https://metadata.ens.domains/mainnet/avatar/${encodeURIComponent(name)}` : null
+  );
 
-  return avatar ? (
-    <img className="object-cover rounded-[50%]" src={avatar} alt="avatar" width={size} height={size} />
-  ) : (
-    <Identicon size={size} string={address} />
+  const avatar = checkedAvatar === brokenSrc ? undefined : checkedAvatar;
+
+  return (
+    <span ref={ref} className="inline-flex">
+      {avatar ? (
+        <img
+          className="object-cover rounded-[50%]"
+          src={avatar}
+          alt="avatar"
+          width={size}
+          height={size}
+          onError={() => setBrokenSrc(avatar)}
+        />
+      ) : (
+        <Identicon size={size} string={address} />
+      )}
+    </span>
   );
 };
 

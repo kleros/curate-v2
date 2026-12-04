@@ -8,6 +8,7 @@ import { MAIN_CURATE_ADDRESS } from "src/consts";
 import { useRegistryDetailsQuery } from "queries/useRegistryDetailsQuery";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
+import UnverifiedLink from "components/UnverifiedLink";
 
 const internalLinkStyle =
   "flex gap-1 items-center transition duration-100 hover:[&_svg]:fill-klerosUIComponentsSecondaryBlue";
@@ -36,11 +37,16 @@ export const Policies: React.FC<IPolicies> = ({ policyURI, isItem }) => {
         {!isItem ? (
           <>
             {parentRegistryDetails ? (
-              parentPolicyPath && (
+              parentPolicyPath ? (
                 <Link className={internalLinkStyle} to={parentPolicyPath}>
                   <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
                   Curation Policy
                 </Link>
+              ) : (
+                <UnverifiedLink className={internalLinkStyle} value={parentRegistryDetails.registry.policyURI}>
+                  <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+                  Curation Policy
+                </UnverifiedLink>
               )
             ) : (
               <Skeleton width={116} />
@@ -48,11 +54,16 @@ export const Policies: React.FC<IPolicies> = ({ policyURI, isItem }) => {
           </>
         ) : null}
         {policyURI ? (
-          policyPath && (
+          policyPath ? (
             <Link className={internalLinkStyle} to={policyPath}>
               <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
               List Policy
             </Link>
+          ) : (
+            <UnverifiedLink className={internalLinkStyle} value={policyURI}>
+              <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+              List Policy
+            </UnverifiedLink>
           )
         ) : (
           <Skeleton width={80} />

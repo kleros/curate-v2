@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { Evidence } from "src/types/Evidence";
 import ExternalLinkWarning from "components/ExternalLinkWarning";
 import MarkdownImage from "components/MarkdownImage";
+import UnverifiedLink from "components/UnverifiedLink";
 
 const markdownComponents = { img: MarkdownImage };
 
@@ -62,11 +63,16 @@ const JustificationDetails: React.FC<{ justification: Evidence }> = ({ justifica
           {justification.description ?? "Unable to determine description"}
         </ReactMarkdown>
       </div>
-      {attachmentPath && (
+      {attachmentPath ? (
         <Link className="flex gap-1.5" to={attachmentPath}>
           <AttachmentIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
           View attached file
         </Link>
+      ) : (
+        <UnverifiedLink className="flex gap-1.5" value={justification?.fileURI}>
+          <AttachmentIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+          View attached file
+        </UnverifiedLink>
       )}
       <ExternalLinkWarning
         isOpen={isWarningOpen}

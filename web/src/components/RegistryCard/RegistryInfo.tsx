@@ -57,7 +57,7 @@ const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isL
         src={imageSrc}
         alt="List Img"
         onLoad={() => setImageLoaded(true)}
-        onError={() => imageSrc !== defaultLogo && setBrokenSrc(imageSrc)}
+        onError={() => (imageSrc === defaultLogo ? setImageLoaded(true) : setBrokenSrc(imageSrc))}
         style={{ display: imageLoaded ? "block" : "none" }}
       />
       <TruncatedText text={title ?? ""} maxLength={100} />

@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import ExternalLinkWarning from "components/ExternalLinkWarning";
+import { getSafeNavigationUrl } from "utils/urlValidation";
 import { Link } from "react-router-dom";
 import { getAttachmentPath } from "utils/getIpfsUrl";
 import { toImageUrl } from "utils/imageGuard";
@@ -15,6 +17,8 @@ const ImageField: React.FC<IImageField> = ({ value, detailed }) => {
   const [brokenSrc, setBrokenSrc] = useState<string>();
   const status = src && src === brokenSrc ? "failed" : checkStatus;
   const path = getAttachmentPath(value);
+  const externalUrl = path ? undefined : getSafeNavigationUrl(value);
+  const [isWarningOpen, setIsWarningOpen] = useState(false);
   const content = (
     <>
       {status === "ready" ? (
@@ -28,8 +32,33 @@ const ImageField: React.FC<IImageField> = ({ value, detailed }) => {
         />
       ) : null}
       {status === "loading" ? <span className="block" style={{ width: size, height: size }} /> : null}
-      {status === "failed" ? (
+      {status === "failed" && !externalUrl ? (
         <span className="text-klerosUIComponentsSecondaryText text-sm">Image unavailable</span>
+      ) : null}
+      {status === "failed" && externalUrl ? (
+        <>
+          <button
+            type="button"
+            className="text-klerosUIComponentsPrimaryBlue text-sm"
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setIsWarningOpen(true);
+            }}
+          >
+            Image from {new URL(externalUrl).host}
+          </button>
+          <ExternalLinkWarning
+            isOpen={isWarningOpen}
+            originalUrl={value}
+            sanitizedUrl={externalUrl}
+            onConfirm={() => {
+              window.open(externalUrl, "_blank", "noopener,noreferrer");
+              setIsWarningOpen(false);
+            }}
+            onCancel={() => setIsWarningOpen(false)}
+          />
+        </>
       ) : null}
     </>
   );

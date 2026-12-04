@@ -71,7 +71,7 @@ describe("UnverifiedLink", () => {
 
       expect(container.querySelector("[href]")).toBeNull();
       expect(container.querySelector("button")).toBeNull();
-      expect(container.textContent).toBe(`Link could not be verified: ${value}`);
+      expect(container.textContent).toBe(`Policy (Link could not be verified: ${value})`);
     }
   );
 

@@ -14,8 +14,8 @@ const UnverifiedLink: React.FC<IUnverifiedLink> = ({ value, className, children 
   const safeUrl = getSafeNavigationUrl(value);
   if (!safeUrl) {
     return (
-      <span className="select-text text-klerosUIComponentsSecondaryText [overflow-wrap:anywhere]">
-        Link could not be verified: {value}
+      <span className={`${className ?? ""} select-text text-klerosUIComponentsSecondaryText [overflow-wrap:anywhere]`}>
+        {children} <span>({`Link could not be verified: ${value}`})</span>
       </span>
     );
   }

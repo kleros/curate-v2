@@ -41,7 +41,7 @@ const TopInfo: React.FC<ITopInfo> = ({
     <img
       className="object-contain mb-2 w-[125px] h-[125px]"
       src={imageSrc}
-      onError={() => setBrokenSrc(imageSrc)}
+      onError={() => imageSrc !== defaultLogo && setBrokenSrc(imageSrc)}
       alt="List Img"
     />
   );

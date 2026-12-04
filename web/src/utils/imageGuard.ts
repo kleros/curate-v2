@@ -1,6 +1,6 @@
 // Ported from Court v2 web/src/utils/imageGuard.ts (reviewed); keep the two in step.
-// Fixed on purpose: not taken from REACT_APP_IPFS_GATEWAY.
-export const IPFS_GATEWAY = "https://cdn.kleros.link";
+// Same setting as consts/index, read directly because that module imports build-generated files.
+export const IPFS_GATEWAY: string = import.meta.env.REACT_APP_IPFS_GATEWAY || "https://cdn.kleros.link";
 
 export interface ImageLimits {
   maxSide: number;

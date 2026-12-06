@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import ExternalLinkWarning from "components/ExternalLinkWarning";
-import { getSafeNavigationUrl } from "utils/urlValidation";
 import { Link } from "react-router-dom";
 import { getAttachmentPath } from "utils/getIpfsUrl";
 import { toImageUrl } from "utils/imageGuard";
 import { useCheckedImage } from "hooks/useCheckedImage";
+import { ImageNotPreviewedCard, ImageNotPreviewedLabel } from "components/ImageNotPreviewed";
 
 export interface IImageField {
   value: string;
@@ -17,51 +16,29 @@ const ImageField: React.FC<IImageField> = ({ value, detailed }) => {
   const [brokenSrc, setBrokenSrc] = useState<string>();
   const status = src && src === brokenSrc ? "failed" : checkStatus;
   const path = getAttachmentPath(value);
-  const externalUrl = path ? undefined : getSafeNavigationUrl(value);
-  const [isWarningOpen, setIsWarningOpen] = useState(false);
-  const content = (
-    <>
-      {status === "ready" ? (
-        <img
-          className="object-contain"
-          width={size}
-          height={size}
-          src={src}
-          alt="Item image"
-          onError={() => setBrokenSrc(src)}
-        />
-      ) : null}
-      {status === "loading" ? <span className="block" style={{ width: size, height: size }} /> : null}
-      {status === "failed" && !externalUrl ? (
-        <span className="text-klerosUIComponentsSecondaryText text-sm">Image unavailable</span>
-      ) : null}
-      {status === "failed" && externalUrl ? (
-        <>
-          <button
-            type="button"
-            className="text-klerosUIComponentsPrimaryBlue text-sm"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              setIsWarningOpen(true);
-            }}
-          >
-            Image from {new URL(externalUrl).host}
-          </button>
-          <ExternalLinkWarning
-            isOpen={isWarningOpen}
-            originalUrl={value}
-            sanitizedUrl={externalUrl}
-            onConfirm={() => {
-              window.open(externalUrl, "_blank", "noopener,noreferrer");
-              setIsWarningOpen(false);
-            }}
-            onCancel={() => setIsWarningOpen(false)}
-          />
-        </>
-      ) : null}
-    </>
-  );
+
+  if (status === "failed") {
+    let content: React.ReactNode;
+    if (!value?.trim())
+      content = <span className="text-klerosUIComponentsSecondaryText text-sm">Image unavailable</span>;
+    else if (detailed) content = <ImageNotPreviewedCard value={value} className="w-[125px] min-h-[125px]" />;
+    else content = <ImageNotPreviewedLabel className="h-10" />;
+    return <span ref={ref}>{content}</span>;
+  }
+
+  const content =
+    status === "ready" ? (
+      <img
+        className="object-contain"
+        width={size}
+        height={size}
+        src={src}
+        alt="Item image"
+        onError={() => setBrokenSrc(src)}
+      />
+    ) : (
+      <span className="block" style={{ width: size, height: size }} />
+    );
   return path ? (
     <Link ref={ref} to={path}>
       {content}

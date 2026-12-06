@@ -9,6 +9,7 @@ import { useCheckedImage } from "hooks/useCheckedImage";
 import StatusBanner from "./StatusBanner";
 import { DEFAULT_LIST_LOGO } from "consts/index";
 import TruncatedText from "../TruncatedText";
+import { ImageNotPreviewedLabel } from "components/ImageNotPreviewed";
 import { cn } from "src/utils";
 
 interface IListInfo {
@@ -27,7 +28,9 @@ const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isL
   const defaultLogo = getIpfsUrl(DEFAULT_LIST_LOGO) ?? undefined;
   const { ref, status: logoStatus, src: logoSrc } = useCheckedImage(toImageUrl(logoURI));
   const [brokenSrc, setBrokenSrc] = useState<string>();
-  const imageSrc = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc) ? defaultLogo : logoSrc;
+  const failed = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc);
+  const notPreviewed = failed && !!logoURI?.trim() && getIpfsUrl(logoURI) !== defaultLogo;
+  const imageSrc = failed ? defaultLogo : logoSrc;
 
   return (
     <div
@@ -44,22 +47,30 @@ const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isL
         ]
       )}
     >
-      {!imageLoaded ? (
-        <Skeleton
-          className={cn(isListView ? "mb-0" : "mb-2")}
-          height={isListView ? 40 : 125}
-          width={isListView ? 40 : 125}
-          borderRadius={isListView ? "24px" : "62.5px"}
+      {notPreviewed ? (
+        <ImageNotPreviewedLabel
+          className={cn(isListView ? "h-10 mb-0 col-span-4 lg:col-span-1" : "w-[125px] h-[125px] mb-2")}
         />
-      ) : null}
-      <img
-        className={cn("object-contain", isListView ? "w-10 h-10 mb-0" : "w-[125px] h-[125px] mb-2")}
-        src={imageSrc}
-        alt="List Img"
-        onLoad={() => setImageLoaded(true)}
-        onError={() => (imageSrc === defaultLogo ? setImageLoaded(true) : setBrokenSrc(imageSrc))}
-        style={{ display: imageLoaded ? "block" : "none" }}
-      />
+      ) : (
+        <>
+          {!imageLoaded ? (
+            <Skeleton
+              className={cn(isListView ? "mb-0" : "mb-2")}
+              height={isListView ? 40 : 125}
+              width={isListView ? 40 : 125}
+              borderRadius={isListView ? "24px" : "62.5px"}
+            />
+          ) : null}
+          <img
+            className={cn("object-contain", isListView ? "w-10 h-10 mb-0" : "w-[125px] h-[125px] mb-2")}
+            src={imageSrc}
+            alt="List Img"
+            onLoad={() => setImageLoaded(true)}
+            onError={() => (imageSrc === defaultLogo ? setImageLoaded(true) : setBrokenSrc(imageSrc))}
+            style={{ display: imageLoaded ? "block" : "none" }}
+          />
+        </>
+      )}
       <TruncatedText text={title ?? ""} maxLength={100} />
       <label className="text-klerosUIComponentsSecondaryText">{totalItems} items</label>
       {isListView && <StatusBanner {...{ status, isListView }} />}

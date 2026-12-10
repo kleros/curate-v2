@@ -1,13 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { getIpfsUrl } from "utils/getIpfsUrl";
+import { getAttachmentPath } from "utils/getIpfsUrl";
 import AttachmentIcon from "svgs/icons/attachment.svg";
 import { Link } from "react-router-dom";
 import { Evidence } from "src/types/Evidence";
 import ExternalLinkWarning from "components/ExternalLinkWarning";
+import MarkdownImage from "components/MarkdownImage";
+import UnverifiedLink from "components/UnverifiedLink";
+
+const markdownComponents = { img: MarkdownImage };
 
 const JustificationDetails: React.FC<{ justification: Evidence }> = ({ justification }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const attachmentPath = getAttachmentPath(justification?.fileURI);
   const [isWarningOpen, setIsWarningOpen] = useState(false);
   const [pendingUrl, setPendingUrl] = useState("");
 
@@ -54,13 +59,20 @@ const JustificationDetails: React.FC<{ justification: Evidence }> = ({ justifica
         {justification.name ?? "Unable to determine title"}
       </h3>
       <div ref={containerRef} className="max-h-[400px] w-full overflow-y-scroll custom-scrollbar">
-        <ReactMarkdown>{justification.description ?? "Unable to determine description"}</ReactMarkdown>
+        <ReactMarkdown components={markdownComponents}>
+          {justification.description ?? "Unable to determine description"}
+        </ReactMarkdown>
       </div>
-      {justification?.fileURI && (
-        <Link className="flex gap-1.5" to={`/attachment/?url=${getIpfsUrl(justification.fileURI)}`}>
+      {attachmentPath ? (
+        <Link className="flex gap-1.5" to={attachmentPath}>
           <AttachmentIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
           View attached file
         </Link>
+      ) : (
+        <UnverifiedLink className="flex gap-1.5" value={justification?.fileURI}>
+          <AttachmentIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+          View attached file
+        </UnverifiedLink>
       )}
       <ExternalLinkWarning
         isOpen={isWarningOpen}

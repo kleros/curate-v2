@@ -3,11 +3,12 @@ import React from "react";
 import Skeleton from "react-loading-skeleton";
 
 import PolicyIcon from "svgs/icons/policy.svg";
-import { getIpfsUrl } from "utils/getIpfsUrl";
+import { getAttachmentPath } from "utils/getIpfsUrl";
 import { MAIN_CURATE_ADDRESS } from "src/consts";
 import { useRegistryDetailsQuery } from "queries/useRegistryDetailsQuery";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
+import UnverifiedLink from "components/UnverifiedLink";
 
 const internalLinkStyle =
   "flex gap-1 items-center transition duration-100 hover:[&_svg]:fill-klerosUIComponentsSecondaryBlue";
@@ -19,6 +20,8 @@ interface IPolicies {
 
 export const Policies: React.FC<IPolicies> = ({ policyURI, isItem }) => {
   const { data: parentRegistryDetails } = useRegistryDetailsQuery(MAIN_CURATE_ADDRESS);
+  const parentPolicyPath = getAttachmentPath(parentRegistryDetails?.registry.policyURI);
+  const policyPath = getAttachmentPath(policyURI);
 
   return (
     <div
@@ -34,23 +37,34 @@ export const Policies: React.FC<IPolicies> = ({ policyURI, isItem }) => {
         {!isItem ? (
           <>
             {parentRegistryDetails ? (
-              <Link
-                className={internalLinkStyle}
-                to={`/attachment/?url=${getIpfsUrl(parentRegistryDetails.registry.policyURI ?? "")}`}
-              >
-                <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
-                Curation Policy
-              </Link>
+              parentPolicyPath ? (
+                <Link className={internalLinkStyle} to={parentPolicyPath}>
+                  <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+                  Curation Policy
+                </Link>
+              ) : (
+                <UnverifiedLink className={internalLinkStyle} value={parentRegistryDetails.registry.policyURI}>
+                  <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+                  Curation Policy
+                </UnverifiedLink>
+              )
             ) : (
               <Skeleton width={116} />
             )}
           </>
         ) : null}
         {policyURI ? (
-          <Link className={internalLinkStyle} to={`/attachment/?url=${getIpfsUrl(policyURI)}`}>
-            <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
-            List Policy
-          </Link>
+          policyPath ? (
+            <Link className={internalLinkStyle} to={policyPath}>
+              <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+              List Policy
+            </Link>
+          ) : (
+            <UnverifiedLink className={internalLinkStyle} value={policyURI}>
+              <PolicyIcon width={16} className="fill-klerosUIComponentsPrimaryBlue" />
+              List Policy
+            </UnverifiedLink>
+          )
         ) : (
           <Skeleton width={80} />
         )}

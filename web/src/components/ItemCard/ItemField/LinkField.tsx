@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import Globe from "svgs/icons/globe.svg";
 import { getSafeNavigationUrl } from "utils/urlValidation";
 import ExternalLinkWarning from "components/ExternalLinkWarning";
+import UnverifiedLink from "components/UnverifiedLink";
 
 export interface ILinkField {
   value: string;
@@ -27,7 +28,7 @@ const LinkField: React.FC<ILinkField> = ({ value }) => {
     return (
       <span className="flex gap-2">
         <Globe />
-        {value}
+        <UnverifiedLink value={value} />
       </span>
     );
   }

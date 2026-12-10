@@ -40,7 +40,7 @@ const MarkdownImage: React.FC<{ src?: string; alt?: string; title?: string }> = 
   if (status === "ready")
     content = (
       <img
-        className="inline-block max-w-full h-auto"
+        className="inline-block max-w-full max-h-[600px] h-auto object-contain"
         src={checkedSrc}
         onError={() => setBrokenSrc(checkedSrc)}
         {...{ alt, title }}

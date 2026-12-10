@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import clsx from "clsx";
 import ExternalLinkWarning from "components/ExternalLinkWarning";
+import UnverifiedLink from "components/UnverifiedLink";
 import { toGatewayUrl, toImageUrl } from "utils/imageGuard";
 import { getSafeNavigationUrl } from "utils/urlValidation";
 
@@ -8,8 +9,6 @@ const linkClass = clsx(
   "text-klerosUIComponentsPrimaryBlue hover:underline cursor-pointer rounded-sm",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-klerosUIComponentsPrimaryBlue"
 );
-
-const MAX_TEXT = 120;
 
 const ImageIcon: React.FC = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -23,7 +22,7 @@ const OpenLink: React.FC<{ value: string }> = ({ value }) => {
   const [isWarningOpen, setIsWarningOpen] = useState(false);
   const gatewayUrl = toGatewayUrl(value);
   const imageUrl = toImageUrl(value);
-  const externalUrl = !gatewayUrl && imageUrl ? getSafeNavigationUrl(imageUrl) : undefined;
+  const externalUrl = gatewayUrl ? undefined : getSafeNavigationUrl(imageUrl ?? value);
 
   // The gateway is a separate origin, so an SVG opened there cannot script the app.
   if (gatewayUrl)
@@ -32,12 +31,7 @@ const OpenLink: React.FC<{ value: string }> = ({ value }) => {
         Open in a new tab
       </a>
     );
-  if (!externalUrl)
-    return (
-      <span className="select-text [overflow-wrap:anywhere]">
-        {value.length > MAX_TEXT ? `${value.slice(0, MAX_TEXT)}…` : value}
-      </span>
-    );
+  if (!externalUrl) return <UnverifiedLink value={value} />;
   return (
     <>
       <button
@@ -53,7 +47,7 @@ const OpenLink: React.FC<{ value: string }> = ({ value }) => {
       </button>
       <ExternalLinkWarning
         isOpen={isWarningOpen}
-        originalUrl={value}
+        originalUrl={imageUrl ?? value}
         sanitizedUrl={externalUrl}
         onConfirm={() => {
           window.open(externalUrl, "_blank", "noopener,noreferrer");

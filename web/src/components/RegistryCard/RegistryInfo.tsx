@@ -29,7 +29,8 @@ const ListInfo: React.FC<IListInfo> = ({ title, totalItems, logoURI, status, isL
   const { ref, status: logoStatus, src: logoSrc } = useCheckedImage(toImageUrl(logoURI));
   const [brokenSrc, setBrokenSrc] = useState<string>();
   const failed = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc);
-  const notPreviewed = failed && !!logoURI?.trim() && getIpfsUrl(logoURI) !== defaultLogo;
+  const notPreviewed =
+    failed && typeof logoURI === "string" && logoURI.trim() !== "" && getIpfsUrl(logoURI) !== defaultLogo;
   const imageSrc = failed ? defaultLogo : logoSrc;
 
   return (

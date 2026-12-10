@@ -36,7 +36,10 @@ const TopInfo: React.FC<ITopInfo> = ({
   const { ref, status: logoStatus, src: logoSrc } = useCheckedImage(toImageUrl(logoURI));
   const [brokenSrc, setBrokenSrc] = useState<string>();
   const showDefault = logoStatus === "failed" || (logoSrc && logoSrc === brokenSrc);
-  const notPreviewedValue = showDefault && logoURI?.trim() && getIpfsUrl(logoURI) !== defaultLogo ? logoURI : undefined;
+  const notPreviewedValue =
+    showDefault && typeof logoURI === "string" && logoURI.trim() !== "" && getIpfsUrl(logoURI) !== defaultLogo
+      ? logoURI
+      : undefined;
   const imageSrc = showDefault ? defaultLogo : logoSrc;
   const logoPath = getAttachmentPath(showDefault ? defaultLogo : logoURI);
   const logo = (

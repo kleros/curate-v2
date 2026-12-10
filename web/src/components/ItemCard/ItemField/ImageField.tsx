@@ -19,7 +19,7 @@ const ImageField: React.FC<IImageField> = ({ value, detailed }) => {
 
   if (status === "failed") {
     let content: React.ReactNode;
-    if (!value?.trim())
+    if (typeof value !== "string" || value.trim() === "")
       content = <span className="text-klerosUIComponentsSecondaryText text-sm">Image unavailable</span>;
     else if (detailed) content = <ImageNotPreviewedCard value={value} className="w-[125px] min-h-[125px]" />;
     else content = <ImageNotPreviewedLabel className="h-10" />;

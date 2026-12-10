@@ -52,6 +52,14 @@ beforeEach(() => {
   root = createRoot(container);
 });
 
+const buttonNamed = (name: string) =>
+  Array.from(container.querySelectorAll("button")).find((button) => button.textContent === name);
+
+const valueText = () =>
+  Array.from(container.querySelectorAll("span")).find((span) =>
+    span.textContent?.startsWith("(Link could not be verified:")
+  )?.textContent ?? "";
+
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
@@ -94,19 +102,37 @@ describe("ImageNotPreviewedCard", () => {
       render(<ImageNotPreviewedCard value={value} />);
 
       expect(container.querySelector("[href]")).toBeNull();
-      expect(container.querySelector("button")).toBeNull();
-      expect(container.textContent).toBe(`Image not previewed here${value}`);
+      expect(buttonNamed("Open in a new tab")).toBeUndefined();
+      expect(container.textContent).toContain("Image not previewed here");
+      expect(valueText()).toBe(`(Link could not be verified: ${value})`);
     }
   );
 
-  it("cuts a long non-https value to 120 characters and keeps it out of attributes", () => {
+  it("shows a long refused value through the shared unverified link, cut to 120 characters", () => {
     const value = `data:image/svg+xml;base64,${"A".repeat(1024 * 1024)}`;
     render(<ImageNotPreviewedCard value={value} />);
 
-    const text = container.querySelector(".select-text")?.textContent ?? "";
-    expect(text.length).toBeLessThanOrEqual(121);
-    expect(text).toBe(`${value.slice(0, 120)}…`);
+    expect(valueText()).toBe(`(Link could not be verified: ${value.slice(0, 120)}…)`);
+    expect(buttonNamed("Show full link")).toBeDefined();
+    expect(buttonNamed("Copy link")).toBeDefined();
     expect(container.innerHTML.length).toBeLessThan(2000);
+  });
+
+  it("opens a protocol-relative value through the warning, with a labelled button", () => {
+    render(<ImageNotPreviewedCard value="//example.com/logo.png" />);
+
+    act(() => {
+      buttonNamed("Open in a new tab")?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    });
+    expect(container.querySelector("[data-testid=warning]")?.textContent).toBe("https://example.com/logo.png");
+    expect(Array.from(container.querySelectorAll("button")).every((button) => button.textContent)).toBe(true);
+  });
+
+  it("shows an https image with credentials as text", () => {
+    render(<ImageNotPreviewedCard value="https://user:secret@example.com/logo.png" />);
+
+    expect(buttonNamed("Open in a new tab")).toBeUndefined();
+    expect(valueText()).toBe("(Link could not be verified: https://user:secret@example.com/logo.png)");
   });
 });
 
@@ -157,6 +183,12 @@ describe("ImageField when the check failed", () => {
 
   it("keeps the unavailable text for an empty value", () => {
     render(<ImageField value="" detailed />);
+
+    expect(container.textContent).toBe("Image unavailable");
+  });
+
+  it.each([1, true, {}, [], null])("shows the unavailable text for a stored %s and does not throw", (value) => {
+    render(<ImageField value={value as unknown as string} detailed />);
 
     expect(container.textContent).toBe("Image unavailable");
   });

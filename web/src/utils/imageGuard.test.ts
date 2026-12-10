@@ -530,6 +530,31 @@ describe("JPEG second images", () => {
     expect(check(mpf(small, [small], { offsets: [20] }))).toBeNull();
   });
 
+  const mpfSegment = [0xff, 0xe2, 0x00, 0x06, 0x4d, 0x50, 0x46, 0x00];
+
+  it("refuses an image with one frame header and two MPF segments", () => {
+    const small = image(16, 16);
+    const once = mpf(small, [small]);
+    expect(check(once)).not.toBeNull();
+    expect(check(join(once.subarray(0, 2), Uint8Array.from(mpfSegment), once.subarray(2)))).toBeNull();
+  });
+
+  it("stops the walk at the second of many repeated MPF segments", () => {
+    const many = jpegFile([...new Array(10_000).fill(mpfSegment), sof(16, 16), sos]);
+    const tagReads = vi.spyOn(String.prototype, "codePointAt");
+    let result: string | null;
+    let reads: number;
+    try {
+      result = check(many);
+      reads = tagReads.mock.calls.length;
+    } finally {
+      tagReads.mockRestore();
+    }
+    expect(result).toBeNull();
+    const base64DecodeReads = many.length;
+    expect(reads - base64DecodeReads).toBeLessThan(100);
+  });
+
   it("refuses a second MPF entry tag", () => {
     const small = image(16, 16);
     expect(check(mpf(small, [small], { tags: 2 }))).toBeNull();
